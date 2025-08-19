@@ -1,0 +1,230 @@
+{% extends "base.html" %}
+
+{% block title %}Nhập câu hỏi từ TXT - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <h1 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1rem;">
+        <i class="fas fa-file-import"></i> Nhập câu hỏi từ TXT
+    </h1>
+    
+    <form method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+            <label class="form-label">Chọn tệp TXT</label>
+            <input type="file" name="file" accept=".txt" class="form-control" required>
+        </div>
+        <div style="margin-top: 1rem;">
+            <button type="submit" class="btn btn-success"><i class="fas fa-upload"></i> Tải lên và nhập</button>
+            <a href="{{ url_for('questions') }}" class="btn btn-warning"><i class="fas fa-arrow-left"></i> Quay lại</a>
+        </div>
+    </form>
+
+    <!-- Test Parse Trực tiếp -->
+    <div class="glass-container" style="margin-top: 1.5rem;">
+        <h3 style="color: white; font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-bug"></i> Test Parse (Debug)
+        </h3>
+        <div class="form-group">
+            <label class="form-label">Dán nội dung TXT để test:</label>
+            <textarea id="testContent" class="form-control" rows="8" placeholder="Dán nội dung file TXT vào đây để test parse..."></textarea>
+        </div>
+        <button onclick="testParse()" class="btn btn-info">
+            <i class="fas fa-play"></i> Test Parse
+        </button>
+        <div id="testResult" style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px; display: none;">
+            <h5 style="color: #4ecdc4; margin-bottom: 0.5rem;">Kết quả test:</h5>
+            <div id="testResultContent"></div>
+        </div>
+    </div>
+
+    <div class="glass-container" style="margin-top: 1.5rem;">
+        <h3 style="color: white; font-size: 1.1rem; font-weight: 600; margin-bottom: 0.5rem;">
+            <i class="fas fa-info-circle"></i> Định dạng tệp TXT (QUAN TRỌNG!)
+        </h3>
+        
+        <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2); margin-bottom: 1rem;">
+            <p style="color: #ff6b6b; font-weight: 600; margin-bottom: 0.5rem;">
+                ⚠️ LƯU Ý: Mỗi câu hỏi PHẢI cách nhau bằng <strong>2 dòng trống</strong> để hệ thống nhận diện đúng!
+            </p>
+        </div>
+        
+        <pre style="white-space: pre-wrap; background: rgba(0,0,0,0.3); color: #fff; padding: 1rem; border-radius: 8px; font-size: 0.9rem; overflow-x: auto; border: 1px solid rgba(255,255,255,0.2);">
+Q: Câu hỏi ví dụ là gì?
+A: Lựa chọn A
+B: Lựa chọn B
+C: Lựa chọn C
+D: Lựa chọn D
+ANSWER: A
+TOPIC: Tổng quan
+DIFFICULTY: medium
+SUBJECT: Chuyển đổi số
+
+
+Q: IoT là gì?
+A: Internet of Things
+B: Internet of Trees
+C: Internal of Time
+D: Item of Tech
+ANSWER: A
+TOPIC: Công nghệ số
+DIFFICULTY: easy
+SUBJECT: Công nghệ thông tin
+
+
+Q: Blockchain là gì?
+A: Một chuỗi khối
+B: Một loại tiền điện tử
+C: Một công nghệ sổ cái phân tán
+D: Một loại virus máy tính
+ANSWER: C
+TOPIC: Công nghệ mới
+DIFFICULTY: hard
+SUBJECT: Công nghệ thông tin</pre>
+        
+        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+            <h5 style="color: #4ecdc4; margin-bottom: 0.5rem;">📋 Cấu trúc bắt buộc:</h5>
+            <ul style="color: rgba(255,255,255,0.9); margin: 0; padding-left: 1.5rem;">
+                <li><strong>Q:</strong> - Nội dung câu hỏi (bắt buộc)</li>
+                <li><strong>A:, B:, C:, D:</strong> - Các lựa chọn (bắt buộc)</li>
+                <li><strong>ANSWER:</strong> - Đáp án đúng (bắt buộc, chỉ A, B, C hoặc D)</li>
+            </ul>
+            
+            <h5 style="color: #4ecdc4; margin: 0.5rem 0; margin-top: 1rem;">📝 Cấu trúc tùy chọn:</h5>
+            <ul style="color: rgba(255,255,255,0.8); margin: 0; padding-left: 1.5rem;">
+                <li><strong>TOPIC:</strong> - Chủ đề (mặc định: "Tổng quan")</li>
+                <li><strong>DIFFICULTY:</strong> - Độ khó (mặc định: "medium")</li>
+                <li><strong>SUBJECT:</strong> - Môn học (mặc định: "Chuyển đổi số")</li>
+            </ul>
+            
+            <div style="margin-top: 1rem; padding: 0.8rem; background: rgba(255,255,255,0.05); border-radius: 6px; border-left: 3px solid #4ecdc4;">
+                <p style="color: #4ecdc4; font-weight: 600; margin: 0; font-size: 0.9rem;">
+                    💡 <strong>Mẹo:</strong> Sử dụng Notepad++ hoặc VS Code để dễ dàng thấy các dòng trống. Mỗi câu hỏi phải cách nhau bằng 2 dòng trống (như ví dụ trên).
+                </p>
+            </div>
+        </div>
+        
+        <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.05); border-radius: 8px; border: 1px solid rgba(255,255,255,0.1);">
+            <h5 style="color: #feca57; margin-bottom: 0.5rem;">🔍 Kiểm tra file trước khi upload:</h5>
+            <ol style="color: rgba(255,255,255,0.8); margin: 0; padding-left: 1.5rem;">
+                <li>Mở file TXT bằng Notepad++ hoặc VS Code</li>
+                <li>Đảm bảo mỗi câu hỏi có đủ Q:, A:, B:, C:, D:, ANSWER:</li>
+                <li>Kiểm tra có 2 dòng trống giữa các câu hỏi</li>
+                <li>Đảm bảo đáp án chỉ là A, B, C hoặc D</li>
+                <li>Lưu file với encoding UTF-8</li>
+            </ol>
+        </div>
+    </div>
+</div>
+
+<style>
+.glass-container {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+pre {
+    font-family: 'Courier New', monospace;
+    line-height: 1.4;
+}
+
+.form-group {
+    margin-bottom: 1rem;
+}
+
+.form-label {
+    display: block;
+    color: white;
+    margin-bottom: 0.5rem;
+    font-weight: 600;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #333;
+    font-size: 0.95rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-success {
+    background: #4ecdc4;
+    color: white;
+}
+
+.btn-warning {
+    background: #feca57;
+    color: #333;
+}
+
+.btn-info {
+    background: #17a2b8;
+    color: white;
+}
+
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+</style>
+
+<script>
+function testParse() {
+    const content = document.getElementById('testContent').value.trim();
+    if (!content) {
+        alert('Vui lòng nhập nội dung để test!');
+        return;
+    }
+    
+    // Gửi request test parse
+    fetch('{{ url_for("test_parse_txt") }}', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: `content=${encodeURIComponent(content)}&csrf_token={{ csrf_token() }}`
+    })
+    .then(response => response.json())
+    .then(data => {
+        const resultDiv = document.getElementById('testResult');
+        const resultContent = document.getElementById('testResultContent');
+        
+        if (data.success) {
+            resultContent.innerHTML = `
+                <p style="color: #4ecdc4; font-weight: 600;">✅ ${data.message}</p>
+                <p style="color: rgba(255,255,255,0.8);">Số câu hỏi được parse: <strong>${data.count}</strong></p>
+            `;
+        } else {
+            resultContent.innerHTML = `
+                <p style="color: #ff6b6b; font-weight: 600;">❌ ${data.error}</p>
+            `;
+        }
+        
+        resultDiv.style.display = 'block';
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Có lỗi xảy ra khi test parse!');
+    });
+}
+</script>
+{% endblock %} 

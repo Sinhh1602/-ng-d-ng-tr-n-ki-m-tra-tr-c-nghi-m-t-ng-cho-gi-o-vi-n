@@ -1,0 +1,279 @@
+{% extends "base.html" %}
+
+{% block title %}Thêm câu hỏi mới - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <h1 style="color: white; font-size: 2rem; font-weight: 700; margin-bottom: 1.5rem;">
+        <i class="fas fa-plus-circle"></i> Thêm câu hỏi mới
+    </h1>
+
+    <!-- Tabs để chọn phương thức nhập -->
+    <div class="tab-container" style="margin-bottom: 2rem;">
+        <button class="tab-btn active" onclick="showTab('manual')" id="manual-tab">
+            <i class="fas fa-edit"></i> Nhập thủ công
+        </button>
+        <button class="tab-btn" onclick="showTab('file')" id="file-tab">
+            <i class="fas fa-file-upload"></i> Nhập từ file TXT
+        </button>
+    </div>
+
+    <!-- Tab nhập thủ công -->
+    <div id="manual-tab-content" class="tab-content active">
+        <form method="POST" id="questionForm">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            
+            <div class="form-group">
+                <label class="form-label">Nội dung câu hỏi *</label>
+                <textarea name="text" class="form-control" rows="4" required placeholder="Nhập nội dung câu hỏi..."></textarea>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Lựa chọn A *</label>
+                    <input type="text" name="choice_a" class="form-control" required placeholder="Nhập lựa chọn A...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lựa chọn B *</label>
+                    <input type="text" name="choice_b" class="form-control" required placeholder="Nhập lựa chọn B...">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Lựa chọn C *</label>
+                    <input type="text" name="choice_c" class="form-control" required placeholder="Nhập lựa chọn C...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Lựa chọn D *</label>
+                    <input type="text" name="choice_d" class="form-control" required placeholder="Nhập lựa chọn D...">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Đáp án đúng *</label>
+                    <select name="answer" class="form-control" required>
+                        <option value="">Chọn đáp án</option>
+                        <option value="A">A</option>
+                        <option value="B">B</option>
+                        <option value="C">C</option>
+                        <option value="D">D</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Độ khó</label>
+                    <select name="difficulty" class="form-control">
+                        <option value="easy">Dễ</option>
+                        <option value="medium" selected>Trung bình</option>
+                        <option value="hard">Khó</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Môn học *</label>
+                    <input type="text" name="subject" class="form-control" required placeholder="Nhập tên môn học">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Chủ đề</label>
+                    <select name="topic" class="form-control">
+                        <option value="Tổng quan" selected>Tổng quan</option>
+                        <option value="Công nghệ số">Công nghệ số</option>
+                        <option value="Chuyển đổi số">Chuyển đổi số</option>
+                        <option value="Dữ liệu">Dữ liệu</option>
+                        <option value="AI và ML">AI và ML</option>
+                        <option value="Bảo mật">Bảo mật</option>
+                        <option value="Cloud Computing">Cloud Computing</option>
+                        <option value="IoT">IoT</option>
+                        <option value="Blockchain">Blockchain</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    <i class="fas fa-save"></i> Lưu câu hỏi
+                </button>
+                <a href="{{ url_for('questions') }}" class="btn btn-warning">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tab nhập từ file TXT -->
+    <div id="file-tab-content" class="tab-content">
+        <div class="upload-section">
+            <h3 style="color: white; margin-bottom: 1rem;">
+                <i class="fas fa-file-text"></i> Nhập câu hỏi từ file TXT
+            </h3>
+            
+            <form method="POST" action="{{ url_for('import_questions_txt') }}" enctype="multipart/form-data">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <div class="form-group">
+                    <label class="form-label">Chọn file TXT</label>
+                    <input type="file" name="file" accept=".txt" class="form-control" required>
+                    <small style="color: rgba(255,255,255,0.7); display: block; margin-top: 0.5rem;">
+                        Chỉ hỗ trợ file .txt với định dạng chuẩn
+                    </small>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-success">
+                        <i class="fas fa-upload"></i> Tải lên và nhập
+                    </button>
+                    <a href="{{ url_for('questions') }}" class="btn btn-warning">
+                        <i class="fas fa-times"></i> Hủy
+                    </a>
+                </div>
+            </form>
+
+            <div class="format-guide" style="margin-top: 2rem;">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-info-circle"></i> Hướng dẫn định dạng file TXT
+                </h4>
+                <div style="background: rgba(255,255,255,0.1); padding: 1rem; border-radius: 10px; border: 1px solid rgba(255,255,255,0.2);">
+                    <p style="color: rgba(255,255,255,0.9); margin-bottom: 1rem;">
+                        Mỗi câu hỏi được ngăn cách bằng một dòng trống. Định dạng như sau:
+                    </p>
+                    <pre style="white-space: pre-wrap; background: rgba(0,0,0,0.3); color: #fff; padding: 1rem; border-radius: 8px; font-size: 0.9rem; overflow-x: auto;">
+Q: Câu hỏi ví dụ là gì?
+A: Lựa chọn A
+B: Lựa chọn B  
+C: Lựa chọn C
+D: Lựa chọn D
+ANSWER: A
+TOPIC: Tổng quan
+DIFFICULTY: medium
+SUBJECT: Chuyển đổi số
+
+Q: IoT là gì?
+A: Internet of Things
+B: Internet of Trees
+C: Internal of Time
+D: Item of Tech
+ANSWER: A
+TOPIC: Công nghệ số
+DIFFICULTY: easy
+SUBJECT: Công nghệ thông tin</pre>
+                    
+                    <div style="margin-top: 1rem; padding: 1rem; background: rgba(255,255,255,0.1); border-radius: 8px;">
+                        <h5 style="color: #4ecdc4; margin-bottom: 0.5rem;">Lưu ý:</h5>
+                        <ul style="color: rgba(255,255,255,0.8); margin: 0; padding-left: 1.5rem;">
+                            <li><strong>Q:</strong> - Nội dung câu hỏi (bắt buộc)</li>
+                            <li><strong>A:, B:, C:, D:</strong> - Các lựa chọn (bắt buộc)</li>
+                            <li><strong>ANSWER:</strong> - Đáp án đúng (bắt buộc, chỉ A, B, C hoặc D)</li>
+                            <li><strong>TOPIC:</strong> - Chủ đề (không bắt buộc, mặc định: "Tổng quan")</li>
+                            <li><strong>DIFFICULTY:</strong> - Độ khó (không bắt buộc, mặc định: "medium")</li>
+                            <li><strong>SUBJECT:</strong> - Môn học (không bắt buộc, mặc định: "Chuyển đổi số")</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.tab-container {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+}
+
+.tab-btn {
+    padding: 0.75rem 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+}
+
+.tab-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+}
+
+.tab-btn.active {
+    background: #4ecdc4;
+    color: white;
+    border-color: #4ecdc4;
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+}
+
+.upload-section {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.format-guide {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+</style>
+
+<script>
+function showTab(tabName) {
+    // Ẩn tất cả tab content
+    const tabContents = document.querySelectorAll('.tab-content');
+    tabContents.forEach(content => content.classList.remove('active'));
+    
+    // Bỏ active tất cả tab buttons
+    const tabBtns = document.querySelectorAll('.tab-btn');
+    tabBtns.forEach(btn => btn.classList.remove('active'));
+    
+    // Hiển thị tab được chọn
+    document.getElementById(tabName + '-tab-content').classList.add('active');
+    document.getElementById(tabName + '-tab').classList.add('active');
+}
+
+// Auto-resize textarea
+document.addEventListener('DOMContentLoaded', function() {
+    const textarea = document.querySelector('textarea[name="text"]');
+    if (textarea) {
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = this.scrollHeight + 'px';
+        });
+    }
+});
+
+// Form validation
+document.getElementById('questionForm').addEventListener('submit', function(e) {
+    const requiredFields = this.querySelectorAll('[required]');
+    let isValid = true;
+    
+    requiredFields.forEach(field => {
+        if (!field.value.trim()) {
+            field.style.borderColor = '#ff6b6b';
+            isValid = false;
+        } else {
+            field.style.borderColor = '';
+        }
+    });
+    
+    if (!isValid) {
+        e.preventDefault();
+        alert('Vui lòng điền đầy đủ các trường bắt buộc!');
+    }
+});
+</script>
+{% endblock %} 

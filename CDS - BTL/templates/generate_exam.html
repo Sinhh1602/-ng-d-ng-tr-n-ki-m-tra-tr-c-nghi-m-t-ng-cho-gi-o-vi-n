@@ -1,0 +1,214 @@
+{% extends "base.html" %}
+
+{% block title %}Tạo đề thi mới - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: white; font-size: 2rem; font-weight: 700;">
+            <i class="fas fa-magic"></i> Tạo đề thi mới
+        </h1>
+        <p style="color: rgba(255, 255, 255, 0.8); margin-top: 0.5rem;">
+            Hệ thống sẽ tự động trộn câu hỏi theo yêu cầu của bạn
+        </p>
+    </div>
+
+    <form method="POST" id="examForm">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Số lượng câu hỏi -->
+            <div class="form-group">
+                <label for="num_questions" class="form-label">
+                    <i class="fas fa-list-ol"></i> Số lượng câu hỏi *
+                </label>
+                <input type="number" id="num_questions" name="num_questions" class="form-control" 
+                       min="5" max="100" value="20" required>
+                <small style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                    Từ 5 đến 100 câu hỏi
+                </small>
+            </div>
+
+            <!-- Độ khó -->
+            <div class="form-group">
+                <label for="difficulty" class="form-label">
+                    <i class="fas fa-signal"></i> Độ khó
+                </label>
+                <select id="difficulty" name="difficulty" class="form-control">
+                    <option value="all">Tất cả độ khó</option>
+                    <option value="easy">Dễ</option>
+                    <option value="medium">Trung bình</option>
+                    <option value="hard">Khó</option>
+                </select>
+            </div>
+
+            <!-- Chủ đề -->
+            <div class="form-group">
+                <label for="topic" class="form-label">
+                    <i class="fas fa-bookmark"></i> Chủ đề
+                </label>
+                <select id="topic" name="topic" class="form-control">
+                    <option value="all">Tất cả chủ đề</option>
+                    {% for topic in topics %}
+                    <option value="{{ topic }}">{{ topic }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Thông tin bổ sung -->
+        <div class="glass-container" style="margin-bottom: 2rem;">
+            <h3 style="color: white; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+                <i class="fas fa-cog"></i> Tùy chọn bổ sung
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+                <div class="form-group">
+                    <label for="exam_title" class="form-label">Tiêu đề đề thi</label>
+                    <input type="text" id="exam_title" name="exam_title" class="form-control" 
+                           placeholder="Để trống để tự động đặt tên">
+                </div>
+                
+                <div class="form-group">
+                    <label for="exam_description" class="form-label">Mô tả</label>
+                    <input type="text" id="exam_description" name="exam_description" class="form-control" 
+                           placeholder="Mô tả ngắn gọn về đề thi">
+                </div>
+                
+                <div class="form-group">
+                    <label for="time_limit" class="form-label">Thời gian làm bài (phút)</label>
+                    <input type="number" id="time_limit" name="time_limit" class="form-control" 
+                           min="15" max="180" value="60">
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút thao tác -->
+        <div style="display: flex; gap: 1rem; justify-content: center; margin-top: 2rem;">
+            <button type="submit" class="btn btn-success" style="padding: 15px 40px; font-size: 1.2rem;">
+                <i class="fas fa-magic"></i> Tạo đề thi
+            </button>
+            <a href="{{ url_for('exams') }}" class="btn btn-warning" style="padding: 15px 40px; font-size: 1.2rem;">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+
+    <!-- Hướng dẫn tạo đề thi -->
+    <div class="glass-container" style="margin-top: 2rem;">
+        <h3 style="color: white; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-lightbulb"></i> Hướng dẫn tạo đề thi
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 0.5rem; font-size: 1rem;">
+                    <i class="fas fa-list-ol" style="color: #4ecdc4;"></i> Số lượng câu hỏi
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; margin: 0;">
+                    Chọn số lượng câu hỏi phù hợp với thời gian và độ khó của bài thi.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 0.5rem; font-size: 1rem;">
+                    <i class="fas fa-signal" style="color: #667eea;"></i> Độ khó
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; margin: 0;">
+                    Lọc câu hỏi theo độ khó để tạo đề thi phù hợp với trình độ học sinh.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 0.5rem; font-size: 1rem;">
+                    <i class="fas fa-bookmark" style="color: #feca57;"></i> Chủ đề
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; margin: 0;">
+                    Chọn chủ đề cụ thể hoặc để "Tất cả" để trộn đều các chủ đề.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 0.5rem; font-size: 1rem;">
+                    <i class="fas fa-clock" style="color: #ff6b6b;"></i> Thời gian
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; margin: 0;">
+                    Đặt thời gian làm bài phù hợp với số lượng và độ khó câu hỏi.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Thống kê câu hỏi hiện có -->
+    <div class="glass-container" style="margin-top: 2rem;">
+        <h3 style="color: white; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-chart-pie"></i> Thống kê câu hỏi hiện có
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem;">
+            <div class="stat-card" style="text-align: center; padding: 1rem;">
+                <div class="stat-icon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="stat-number" id="totalQuestions">-</div>
+                <div class="stat-label">Tổng câu hỏi</div>
+            </div>
+            
+            <div class="stat-card" style="text-align: center; padding: 1rem;">
+                <div class="stat-icon">
+                    <i class="fas fa-signal"></i>
+                </div>
+                <div class="stat-number" id="availableQuestions">-</div>
+                <div class="stat-label">Có thể sử dụng</div>
+            </div>
+            
+            <div class="stat-card" style="text-align: center; padding: 1rem;">
+                <div class="stat-icon">
+                    <i class="fas fa-bookmark"></i>
+                </div>
+                <div class="stat-number" id="topicCount">-</div>
+                <div class="stat-label">Chủ đề</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Đơn giản hóa JavaScript để giảm lag
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('examForm');
+    const numQuestions = document.getElementById('num_questions');
+    const difficulty = document.getElementById('difficulty');
+    const topic = document.getElementById('topic');
+    
+    // Cập nhật thống kê khi thay đổi bộ lọc
+    function updateStats() {
+        // Placeholder - trong thực tế sẽ gọi API
+        document.getElementById('totalQuestions').textContent = '20+';
+        document.getElementById('availableQuestions').textContent = '15+';
+        document.getElementById('topicCount').textContent = '8';
+    }
+    
+    // Event listeners
+    difficulty.addEventListener('change', updateStats);
+    topic.addEventListener('change', updateStats);
+    numQuestions.addEventListener('input', function() {
+        const value = parseInt(this.value);
+        if (value < 5) this.value = 5;
+        if (value > 100) this.value = 100;
+    });
+    
+    // Form validation
+    form.addEventListener('submit', function(e) {
+        const num = parseInt(numQuestions.value);
+        if (num < 5 || num > 100) {
+            e.preventDefault();
+            alert('Số lượng câu hỏi phải từ 5 đến 100!');
+            return;
+        }
+    });
+    
+    // Khởi tạo thống kê
+    updateStats();
+});
+</script>
+{% endblock %} 

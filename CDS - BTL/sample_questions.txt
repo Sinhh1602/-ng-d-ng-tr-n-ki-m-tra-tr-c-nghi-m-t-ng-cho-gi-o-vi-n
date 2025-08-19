@@ -1,0 +1,31 @@
+Q: Chon trong cac cau sau, y nao dung ve khai niem thi truong?
+A: La noi dien ra hanh vi trao doi mua ban hang hoa giua cac chu the kinh te.
+B: La tong hoa cac moi quan he ve trao doi, mua ban hang hoa trong xa hoi; bi anh huong boi cac dieu kien lich su, kinh te xa hoi nhat dinh.
+C: Cac quan he va yeu to trong thi truong deu van dong theo quy luat thi truong.
+D: Ca A, B, C
+ANSWER: D
+TOPIC: Kinh te chinh tri
+DIFFICULTY: medium
+SUBJECT: Kinh te chinh tri Marx – Lenin
+
+
+Q: Hay chon cau tra loi dung: Nen kinh te thi truong la gi?
+A: La nen kinh te trong do co san xuat va trao doi hang hoa
+B: Nen kinh te trong do gia ca do nha nuoc niem yet cong khai
+C: La nen kinh te hang hoa phat trien o trinh do cao, van hanh theo co che thi truong
+D: Chiu su tac dong dieu tiet cua mot so quy luat thi truong
+ANSWER: C
+TOPIC: Kinh te thi truong
+DIFFICULTY: medium
+SUBJECT: Kinh te
+
+
+Q: Ban chat "Dich vu" la gi?
+A: La hang hoa vo hinh
+B: Khong phai hang hoa
+C: Khong phai do lao dong tao ra
+D: Khong the xac dinh duoc gia tri
+ANSWER: A
+TOPIC: Hang hoa – Dich vu
+DIFFICULTY: easy
+SUBJECT: Kinh te 

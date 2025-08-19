@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+
+{% block title %}Danh sách đề thi - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1 style="color: white; font-size: 2rem; font-weight: 700;">
+                <i class="fas fa-file-alt"></i> Danh sách đề thi
+            </h1>
+            <p style="color: rgba(255, 255, 255, 0.8); margin-top: 0.5rem;">
+                Tổng cộng: <strong style="color: #4ecdc4;">{{ exams|length }}</strong> đề thi
+            </p>
+        </div>
+        <a href="{{ url_for('generate_exam') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tạo đề thi mới
+        </a>
+    </div>
+
+    {% if exams %}
+    <div class="exams-grid">
+        {% for exam in exams %}
+        <div class="exam-card">
+            <div class="exam-header">
+                <h3 class="exam-title">{{ exam.title }}</h3>
+                <span class="exam-date">{{ exam.created_at.strftime('%d/%m/%Y %H:%M') }}</span>
+            </div>
+            
+            {% if exam.description %}
+            <p class="exam-description">{{ exam.description }}</p>
+            {% endif %}
+            
+            <div class="exam-meta">
+                <span class="meta-item">
+                    <i class="fas fa-hashtag"></i> Mã đề: {{ exam.id }}
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-user"></i> Tạo bởi ID: {{ exam.created_by }}
+                </span>
+                <span class="meta-item">
+                    <i class="fas fa-check-circle"></i> {{ 'Hoạt động' if exam.is_active else 'Không hoạt động' }}
+                </span>
+            </div>
+            
+            <div class="exam-actions">
+                <a href="{{ url_for('view_exam', exam_id=exam.id) }}" class="btn btn-info btn-sm">
+                    <i class="fas fa-eye"></i> Xem
+                </a>
+                <a href="{{ url_for('export_exam', exam_id=exam.id) }}" class="btn btn-success btn-sm">
+                    <i class="fas fa-download"></i> Xuất PDF
+                </a>
+                <button class="btn btn-warning btn-sm" onclick="editExam({{ exam.id }})">
+                    <i class="fas fa-edit"></i> Sửa
+                </button>
+                <button class="btn btn-danger btn-sm" onclick="deleteExam({{ exam.id }})">
+                    <i class="fas fa-trash"></i> Xóa
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <div class="empty-icon">
+            <i class="fas fa-file-alt"></i>
+        </div>
+        <h3>Chưa có đề thi nào</h3>
+        <p>Tạo đề thi đầu tiên để bắt đầu sử dụng hệ thống!</p>
+        <a href="{{ url_for('generate_exam') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Tạo đề thi mới
+        </a>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.exams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+}
+
+.exam-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.3s ease;
+}
+
+.exam-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.exam-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+    gap: 1rem;
+}
+
+.exam-title {
+    color: white;
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin: 0;
+    line-height: 1.3;
+}
+
+.exam-date {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.exam-description {
+    color: rgba(255, 255, 255, 0.8);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+}
+
+.exam-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.meta-item {
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.exam-actions {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.9rem;
+}
+
+.empty-state {
+    text-align: center;
+    padding: 3rem 2rem;
+}
+
+.empty-icon {
+    font-size: 4rem;
+    color: rgba(255, 255, 255, 0.3);
+    margin-bottom: 1rem;
+}
+
+.empty-state h3 {
+    color: white;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.empty-state p {
+    color: rgba(255, 255, 255, 0.7);
+    margin-bottom: 2rem;
+}
+
+@media (max-width: 768px) {
+    .exams-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .exam-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .exam-actions {
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+function editExam(examId) {
+    // Chuyển đến trang sửa đề thi
+    window.location.href = `/exams/${examId}/edit`;
+}
+
+function deleteExam(examId) {
+    if (confirm('Bạn có chắc chắn muốn xóa đề thi này?')) {
+        // Tạo form để gửi request POST
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/exams/${examId}/delete`;
+        
+        // Thêm CSRF token
+        const csrfToken = document.createElement('input');
+        csrfToken.type = 'hidden';
+        csrfToken.name = 'csrf_token';
+        csrfToken.value = '{{ csrf_token() }}';
+        form.appendChild(csrfToken);
+        
+        // Thêm form vào body và submit
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %} 

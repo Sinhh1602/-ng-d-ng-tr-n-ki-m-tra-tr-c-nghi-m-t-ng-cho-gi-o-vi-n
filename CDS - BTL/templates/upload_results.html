@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Upload kết quả - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container" style="max-width: 900px; margin: 2rem auto;">
+    <div style="text-align: center; margin-bottom: 3rem;">
+        <h1 style="color: white; font-size: 2.5rem; font-weight: 800; margin-bottom: 1rem;">
+            <i class="fas fa-upload"></i> Upload kết quả thi
+        </h1>
+        <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.2rem;">
+            Upload file CSV chứa kết quả thi để hệ thống tự động chấm điểm
+        </p>
+    </div>
+
+    <form method="POST" enctype="multipart/form-data" class="fade-in-up">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <!-- Chọn đề thi -->
+        <div class="glass-container" style="margin-bottom: 2rem;">
+            <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fas fa-file-alt"></i> Chọn đề thi
+            </h3>
+            
+            <div class="form-group">
+                <label for="exam_id" class="form-label">
+                    <i class="fas fa-list"></i> Đề thi cần chấm
+                </label>
+                <select id="exam_id" name="exam_id" class="form-control" required>
+                    <option value="">Chọn đề thi...</option>
+                    <option value="1">Đề thi #1 - Chuyển đổi số (20 câu)</option>
+                    <option value="2">Đề thi #2 - Công nghệ số (25 câu)</option>
+                    <option value="3">Đề thi #3 - Chính phủ số (30 câu)</option>
+                </select>
+                <small style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                    Chọn đề thi tương ứng với kết quả cần chấm
+                </small>
+            </div>
+        </div>
+
+        <!-- Upload file -->
+        <div class="glass-container" style="margin-bottom: 2rem;">
+            <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fas fa-cloud-upload-alt"></i> Upload file kết quả
+            </h3>
+            
+            <div class="form-group">
+                <label for="file" class="form-label">
+                    <i class="fas fa-file-csv"></i> File CSV kết quả
+                </label>
+                <input type="file" id="file" name="file" class="form-control" accept=".csv" required>
+                <small style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                    Chỉ chấp nhận file CSV với định dạng chuẩn
+                </small>
+            </div>
+            
+            <div style="margin-top: 1rem; padding: 1rem; background: rgba(255, 255, 255, 0.1); border-radius: 15px;">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-info-circle"></i> Định dạng file CSV yêu cầu:
+                </h4>
+                <div style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; line-height: 1.6;">
+                    <p><strong>Header:</strong> student_id,student_name,q1,q2,q3,...,qn</p>
+                    <p><strong>Ví dụ:</strong></p>
+                    <div style="background: rgba(0, 0, 0, 0.2); padding: 1rem; border-radius: 10px; font-family: monospace; margin: 0.5rem 0;">
+                        student_id,student_name,q1,q2,q3,q4,q5<br>
+                        HS001,Nguyễn Văn A,A,B,C,D,A<br>
+                        HS002,Trần Thị B,B,A,D,C,B<br>
+                        HS003,Lê Văn C,C,D,A,B,C
+                    </div>
+                    <p><strong>Lưu ý:</strong> q1, q2, q3... là đáp án của học sinh cho từng câu hỏi (A, B, C, D)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tùy chọn chấm điểm -->
+        <div class="glass-container" style="margin-bottom: 2rem;">
+            <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fas fa-cog"></i> Tùy chọn chấm điểm
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem;">
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-calculator"></i> Thang điểm
+                    </label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label style="color: white; cursor: pointer;">
+                            <input type="radio" name="scoring_system" value="10" checked> 
+                            Thang điểm 10 (mặc định)
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="radio" name="scoring_system" value="100"> 
+                            Thang điểm 100
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="radio" name="scoring_system" value="custom"> 
+                            Thang điểm tùy chỉnh
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-chart-bar"></i> Báo cáo
+                    </label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="generate_report" value="1" checked> 
+                            Tạo báo cáo chi tiết
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="export_excel" value="1" checked> 
+                            Xuất kết quả Excel
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="send_email" value="1"> 
+                            Gửi email thông báo
+                        </label>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-clock"></i> Xử lý
+                    </label>
+                    <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="auto_grade" value="1" checked> 
+                            Tự động chấm điểm
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="validate_answers" value="1" checked> 
+                            Kiểm tra tính hợp lệ
+                        </label>
+                        <label style="color: white; cursor: pointer;">
+                            <input type="checkbox" name="duplicate_check" value="1"> 
+                            Kiểm tra trùng lặp
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Xem trước file -->
+        <div class="glass-container" style="margin-bottom: 2rem;">
+            <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+                <i class="fas fa-eye"></i> Xem trước file
+            </h3>
+            
+            <div id="file_preview" style="background: rgba(255, 255, 255, 0.1); padding: 1.5rem; border-radius: 20px; min-height: 200px; display: flex; align-items: center; justify-content: center;">
+                <div style="text-align: center; color: rgba(255, 255, 255, 0.6);">
+                    <i class="fas fa-file-csv" style="font-size: 3rem; margin-bottom: 1rem;"></i>
+                    <p>Chọn file CSV để xem trước nội dung</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Nút upload -->
+        <div style="text-align: center; margin-top: 3rem;">
+            <button type="submit" class="btn btn-success" style="padding: 20px 50px; font-size: 1.3rem;">
+                <i class="fas fa-upload"></i> Upload và chấm điểm
+            </button>
+            
+            <a href="{{ url_for('results') }}" class="btn btn-warning" style="padding: 20px 50px; font-size: 1.3rem; margin-left: 1rem;">
+                <i class="fas fa-arrow-left"></i> Quay lại
+            </a>
+        </div>
+    </form>
+
+    <!-- Hướng dẫn chi tiết -->
+    <div class="glass-container" style="margin-top: 3rem;">
+        <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+            <i class="fas fa-book"></i> Hướng dẫn chi tiết
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem;">
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-file-csv" style="color: #4ecdc4;"></i> Bước 1: Chuẩn bị file CSV
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Tạo file CSV với cột đầu tiên là ID học sinh, cột thứ hai là tên học sinh, các cột tiếp theo là đáp án cho từng câu hỏi.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-upload" style="color: #667eea;"></i> Bước 2: Upload file
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Chọn đề thi tương ứng và upload file CSV. Hệ thống sẽ tự động kiểm tra định dạng file.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-calculator" style="color: #feca57;"></i> Bước 3: Chấm điểm tự động
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Hệ thống sẽ so sánh đáp án của học sinh với đáp án chuẩn và tính điểm tự động.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h4 style="color: white; margin-bottom: 1rem;">
+                    <i class="fas fa-chart-bar" style="color: #ff6b6b;"></i> Bước 4: Xem kết quả
+                </h4>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Xem báo cáo chi tiết, thống kê điểm số và xuất kết quả ra file Excel.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mẫu file CSV -->
+    <div class="glass-container" style="margin-top: 3rem;">
+        <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+            <i class="fas fa-download"></i> Tải mẫu file CSV
+        </h3>
+        
+        <div style="text-align: center;">
+            <p style="color: rgba(255, 255, 255, 0.8); margin-bottom: 1.5rem;">
+                Tải về mẫu file CSV để tham khảo định dạng chuẩn
+            </p>
+            
+            <a href="#" class="btn btn-primary" style="padding: 15px 30px; font-size: 1.1rem;" onclick="downloadTemplate()">
+                <i class="fas fa-download"></i> Tải mẫu file CSV
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+    .form-control:focus {
+        transform: scale(1.02);
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.3);
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+    }
+    
+    input[type="radio"], input[type="checkbox"] {
+        margin-right: 0.5rem;
+        transform: scale(1.2);
+    }
+    
+    label {
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+    
+    label:hover {
+        color: #667eea;
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+<script>
+    // Xem trước file CSV
+    document.getElementById('file').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file && file.type === 'text/csv') {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const content = e.target.result;
+                const lines = content.split('\n');
+                const preview = document.getElementById('file_preview');
+                
+                let html = '<div style="color: white;">';
+                html += '<h4 style="margin-bottom: 1rem;">Nội dung file CSV:</h4>';
+                html += '<div style="background: rgba(0, 0, 0, 0.2); padding: 1rem; border-radius: 10px; font-family: monospace; font-size: 0.9rem; max-height: 300px; overflow-y: auto;">';
+                
+                lines.slice(0, 10).forEach((line, index) => {
+                    if (line.trim()) {
+                        const cells = line.split(',').map(cell => cell.trim());
+                        html += `<div style="margin-bottom: 0.5rem;">`;
+                        html += `<strong>Dòng ${index + 1}:</strong> ${cells.join(' | ')}`;
+                        html += `</div>`;
+                    }
+                });
+                
+                if (lines.length > 10) {
+                    html += `<div style="color: rgba(255, 255, 255, 0.6); font-style: italic;">... và ${lines.length - 10} dòng khác</div>`;
+                }
+                
+                html += '</div>';
+                html += `<p style="margin-top: 1rem; color: rgba(255, 255, 255, 0.7);">Tổng cộng ${lines.length} dòng dữ liệu</p>`;
+                html += '</div>';
+                
+                preview.innerHTML = html;
+            };
+            reader.readAsText(file);
+        }
+    });
+    
+    // Tải mẫu file CSV
+    function downloadTemplate() {
+        const csvContent = `student_id,student_name,q1,q2,q3,q4,q5,q6,q7,q8,q9,q10
+HS001,Nguyễn Văn A,A,B,C,D,A,B,C,D,A,B
+HS002,Trần Thị B,B,A,D,C,B,A,D,C,B,A
+HS003,Lê Văn C,C,D,A,B,C,D,A,B,C,D
+HS004,Phạm Thị D,D,C,B,A,D,C,B,A,D,C
+HS005,Hoàng Văn E,A,C,B,D,A,C,B,D,A,C`;
+        
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement('a');
+        const url = URL.createObjectURL(blob);
+        link.setAttribute('href', url);
+        link.setAttribute('download', 'mau_ket_qua_thi.csv');
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+    
+    // Validation form
+    document.querySelector('form').addEventListener('submit', function(e) {
+        const examId = document.getElementById('exam_id').value;
+        const file = document.getElementById('file').files[0];
+        
+        if (!examId) {
+            e.preventDefault();
+            alert('Vui lòng chọn đề thi!');
+            return;
+        }
+        
+        if (!file) {
+            e.preventDefault();
+            alert('Vui lòng chọn file CSV!');
+            return;
+        }
+        
+        if (!file.name.endsWith('.csv')) {
+            e.preventDefault();
+            alert('Chỉ chấp nhận file CSV!');
+            return;
+        }
+        
+        // Kiểm tra kích thước file (giới hạn 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            e.preventDefault();
+            alert('File quá lớn! Vui lòng chọn file nhỏ hơn 5MB.');
+            return;
+        }
+    });
+    
+    // Hiệu ứng hover cho các tùy chọn
+    document.querySelectorAll('input[type="radio"], input[type="checkbox"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const label = this.nextElementSibling;
+            if (this.checked) {
+                label.style.color = '#667eea';
+            } else {
+                label.style.color = 'white';
+            }
+        });
+    });
+</script>
+{% endblock %} 

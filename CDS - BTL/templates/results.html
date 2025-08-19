@@ -1,0 +1,427 @@
+{% extends "base.html" %}
+
+{% block title %}Kết quả - ExamMix Pro{% endblock %}
+
+{% block content %}
+<!-- nội dung giữ nguyên, không có form POST cần CSRF -->
+{{ super() if false }}
+<div class="glass-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+        <div>
+            <h1 style="color: white; font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem;">
+                <i class="fas fa-chart-bar"></i> Kết quả thi
+            </h1>
+            <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.2rem;">
+                Tổng cộng {{ results|length }} kết quả thi trong hệ thống
+            </p>
+        </div>
+        
+        <a href="{{ url_for('upload_results') }}" class="btn btn-success" style="padding: 15px 30px; font-size: 1.1rem;">
+            <i class="fas fa-upload"></i> Upload kết quả
+        </a>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    {% if results %}
+    <div class="glass-container" style="margin-bottom: 2rem;">
+        <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+            <i class="fas fa-chart-pie"></i> Thống kê tổng quan
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-users" style="color: #667eea;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #667eea;">{{ results|length }}</div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Tổng học sinh</p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-trophy" style="color: #feca57;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #feca57;">
+                    {% set avg_score = results|map(attribute='score')|sum / results|length %}
+                    {{ "%.1f"|format(avg_score) }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Điểm trung bình</p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-star" style="color: #4ecdc4;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #4ecdc4;">
+                    {% set excellent = results|selectattr('score', '>=', 8.0)|list|length %}
+                    {{ excellent }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Xuất sắc (≥8.0)</p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 2rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-exclamation-triangle" style="color: #ff6b6b;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #ff6b6b;">
+                    {% set failed = results|selectattr('score', '<', 5.0)|list|length %}
+                    {{ failed }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Chưa đạt (<5.0)</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Bộ lọc -->
+    <div class="glass-container" style="margin-bottom: 2rem;">
+        <h3 style="color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-filter"></i> Bộ lọc kết quả
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="form-group">
+                <label for="filter_exam" class="form-label">Đề thi</label>
+                <select id="filter_exam" class="form-control">
+                    <option value="">Tất cả đề thi</option>
+                    {% for result in results %}
+                        {% if loop.first or result.exam_id != results[loop.index0-1].exam_id %}
+                        <option value="{{ result.exam_id }}">Đề thi #{{ result.exam_id }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="filter_score" class="form-label">Khoảng điểm</label>
+                <select id="filter_score" class="form-control">
+                    <option value="">Tất cả điểm</option>
+                    <option value="excellent">Xuất sắc (≥8.0)</option>
+                    <option value="good">Khá (6.5-7.9)</option>
+                    <option value="average">Trung bình (5.0-6.4)</option>
+                    <option value="failed">Chưa đạt (<5.0)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="search_student" class="form-label">Tìm kiếm</label>
+                <input type="text" id="search_student" class="form-control" placeholder="Tìm theo tên hoặc ID học sinh...">
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: end;">
+                <button id="apply_result_filter" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-search"></i> Áp dụng bộ lọc
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bảng kết quả -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Học sinh</th>
+                    <th>Đề thi</th>
+                    <th>Điểm</th>
+                    <th>Số câu đúng</th>
+                    <th>Ngày nộp</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result in results %}
+                <tr data-exam="{{ result.exam_id }}" data-score="{{ result.score }}" data-student="{{ result.student_name.lower() }}">
+                    <td>{{ result.id }}</td>
+                    <td>
+                        <div style="font-weight: 600; color: white; margin-bottom: 0.5rem;">
+                            {{ result.student_name }}
+                        </div>
+                        <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                            ID: {{ result.student_id }}
+                        </div>
+                    </td>
+                    <td>
+                        <span style="background: rgba(102, 126, 234, 0.3); color: #667eea; padding: 0.3rem 0.8rem; border-radius: 15px; font-weight: 600;">
+                            Đề thi #{{ result.exam_id }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if result.score >= 8.0 %}
+                            <span class="badge" style="background: rgba(78, 205, 196, 0.3); color: #4ecdc4; padding: 0.5rem 1rem; border-radius: 15px; font-size: 1.1rem; font-weight: 700;">
+                                {{ "%.1f"|format(result.score) }}
+                            </span>
+                        {% elif result.score >= 6.5 %}
+                            <span class="badge" style="background: rgba(254, 202, 87, 0.3); color: #feca57; padding: 0.5rem 1rem; border-radius: 15px; font-size: 1.1rem; font-weight: 700;">
+                                {{ "%.1f"|format(result.score) }}
+                            </span>
+                        {% elif result.score >= 5.0 %}
+                            <span class="badge" style="background: rgba(255, 107, 107, 0.3); color: #ff6b6b; padding: 0.5rem 1rem; border-radius: 15px; font-size: 1.1rem; font-weight: 700;">
+                                {{ "%.1f"|format(result.score) }}
+                            </span>
+                        {% else %}
+                            <span class="badge" style="background: rgba(255, 107, 107, 0.5); color: #ff6b6b; padding: 0.5rem 1rem; border-radius: 15px; font-size: 1.1rem; font-weight: 700;">
+                                {{ "%.1f"|format(result.score) }}
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div style="text-align: center;">
+                            <div style="font-size: 1.5rem; font-weight: 800; color: #4ecdc4;">
+                                {{ result.correct if result.correct else 'N/A' }}
+                            </div>
+                            <div style="color: rgba(255, 255, 255, 0.7); font-size: 0.9rem;">
+                                / {{ result.num_q if result.num_q else 'N/A' }}
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ result.submitted_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                            <button class="btn btn-primary" style="padding: 0.5rem; font-size: 0.8rem;" 
+                                    onclick="viewResult({{ result.id }})">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            
+                            <button class="btn btn-warning" style="padding: 0.5rem; font-size: 0.8rem;" 
+                                    onclick="editResult({{ result.id }})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            
+                            <button class="btn btn-danger" style="padding: 0.5rem; font-size: 0.8rem;" 
+                                    onclick="deleteResult({{ result.id }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Biểu đồ phân bố điểm -->
+    {% if results %}
+    <div class="glass-container" style="margin-top: 3rem;">
+        <h3 style="color: white; font-size: 1.8rem; font-weight: 700; margin-bottom: 1.5rem;">
+            <i class="fas fa-chart-line"></i> Phân bố điểm
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;">
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-star" style="color: #4ecdc4;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #4ecdc4;">
+                    {% set excellent = results|selectattr('score', '>=', 8.0)|list|length %}
+                    {{ excellent }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Xuất sắc (≥8.0)</p>
+                <div style="margin-top: 1rem; height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden;">
+                    <div style="height: 100%; background: #4ecdc4; width: {{ (excellent / results|length * 100)|round(1) }}%;"></div>
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; margin-top: 0.5rem;">
+                    {{ (excellent / results|length * 100)|round(1) }}%
+                </p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-thumbs-up" style="color: #feca57;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #feca57;">
+                    {% set good = results|selectattr('score', '>=', 6.5)|selectattr('score', '<', 8.0)|list|length %}
+                    {{ good }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Khá (6.5-7.9)</p>
+                <div style="margin-top: 1rem; height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden;">
+                    <div style="height: 100%; background: #feca57; width: {{ (good / results|length * 100)|round(1) }}%;"></div>
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; margin-top: 0.5rem;">
+                    {{ (good / results|length * 100)|round(1) }}%
+                </p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-minus-circle" style="color: #ff6b6b;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #ff6b6b;">
+                    {% set average = results|selectattr('score', '>=', 5.0)|selectattr('score', '<', 6.5)|list|length %}
+                    {{ average }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Trung bình (5.0-6.4)</p>
+                <div style="margin-top: 1rem; height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden;">
+                    <div style="height: 100%; background: #ff6b6b; width: {{ (average / results|length * 100)|round(1) }}%;"></div>
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; margin-top: 0.5rem;">
+                    {{ (average / results|length * 100)|round(1) }}%
+                </p>
+            </div>
+            
+            <div class="card" style="text-align: center; padding: 1.5rem;">
+                <div style="font-size: 3rem; margin-bottom: 1rem;">
+                    <i class="fas fa-times-circle" style="color: #ff6b6b;"></i>
+                </div>
+                <div style="font-size: 2rem; font-weight: 800; color: #ff6b6b;">
+                    {% set failed = results|selectattr('score', '<', 5.0)|list|length %}
+                    {{ failed }}
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0;">Chưa đạt (<5.0)</p>
+                <div style="margin-top: 1rem; height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 5px; overflow: hidden;">
+                    <div style="height: 100%; background: #ff6b6b; width: {{ (failed / results|length * 100)|round(1) }}%;"></div>
+                </div>
+                <p style="color: rgba(255, 255, 255, 0.6); font-size: 0.9rem; margin-top: 0.5rem;">
+                    {{ (failed / results|length * 100)|round(1) }}%
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Modal xem kết quả -->
+<div id="resultModal" class="modal" style="display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5);">
+    <div class="glass-container" style="max-width: 700px; margin: 5% auto; max-height: 80vh; overflow-y: auto;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+            <h2 style="color: white; margin: 0;">Chi tiết kết quả</h2>
+            <button onclick="closeResultModal()" style="background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer;">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div id="resultModalContent"></div>
+    </div>
+</div>
+
+<style>
+    .badge {
+        display: inline-block;
+        font-weight: 500;
+    }
+    
+    .table td {
+        vertical-align: top;
+    }
+    
+    .modal {
+        backdrop-filter: blur(10px);
+    }
+    
+    .btn {
+        transition: all 0.3s ease;
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+    }
+    
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+    }
+</style>
+
+<script>
+    // Bộ lọc kết quả
+    document.getElementById('apply_result_filter').addEventListener('click', function() {
+        const exam = document.getElementById('filter_exam').value;
+        const score = document.getElementById('filter_score').value;
+        const searchText = document.getElementById('search_student').value.toLowerCase();
+        
+        const rows = document.querySelectorAll('tbody tr');
+        
+        rows.forEach(row => {
+            let show = true;
+            
+            // Lọc theo đề thi
+            if (exam && row.dataset.exam !== exam) {
+                show = false;
+            }
+            
+            // Lọc theo điểm
+            if (score) {
+                const scoreValue = parseFloat(row.dataset.score);
+                if (score === 'excellent' && scoreValue < 8.0) show = false;
+                else if (score === 'good' && (scoreValue < 6.5 || scoreValue >= 8.0)) show = false;
+                else if (score === 'average' && (scoreValue < 5.0 || scoreValue >= 6.5)) show = false;
+                else if (score === 'failed' && scoreValue >= 5.0) show = false;
+            }
+            
+            // Lọc theo tìm kiếm
+            if (searchText) {
+                const studentName = row.dataset.student;
+                if (!studentName.includes(searchText)) {
+                    show = false;
+                }
+            }
+            
+            row.style.display = show ? '' : 'none';
+        });
+    });
+    
+    // Xem kết quả
+    function viewResult(id) {
+        const modal = document.getElementById('resultModal');
+        const content = document.getElementById('resultModalContent');
+        
+        content.innerHTML = `
+            <div style="color: white;">
+                <h3 style="margin-bottom: 1rem;">Kết quả thi #${id}</h3>
+                <p style="margin-bottom: 1rem; line-height: 1.6;">
+                    <strong>Học sinh:</strong> Nguyễn Văn A<br>
+                    <strong>ID:</strong> HS001<br>
+                    <strong>Đề thi:</strong> Đề thi Chuyển đổi số<br>
+                    <strong>Điểm:</strong> 8.5/10<br>
+                    <strong>Số câu đúng:</strong> 17/20<br>
+                    <strong>Ngày nộp:</strong> ${new Date().toLocaleDateString('vi-VN')}
+                </p>
+                
+                <h4 style="margin: 1rem 0;">Chi tiết từng câu:</h4>
+                <div style="max-height: 300px; overflow-y: auto; background: rgba(255, 255, 255, 0.1); padding: 1rem; border-radius: 15px;">
+                    <p>1. ✓ Đúng (Đáp án: A, Học sinh chọn: A)</p>
+                    <p>2. ✓ Đúng (Đáp án: B, Học sinh chọn: B)</p>
+                    <p>3. ✗ Sai (Đáp án: C, Học sinh chọn: D)</p>
+                    <p>...</p>
+                </div>
+            </div>
+        `;
+        
+        modal.style.display = 'block';
+    }
+    
+    // Chỉnh sửa kết quả
+    function editResult(id) {
+        alert('Chức năng chỉnh sửa kết quả sẽ được implement sau');
+    }
+    
+    // Xóa kết quả
+    function deleteResult(id) {
+        if (confirm('Bạn có chắc chắn muốn xóa kết quả này?')) {
+            alert('Chức năng xóa sẽ được implement sau');
+        }
+    }
+    
+    // Đóng modal
+    function closeResultModal() {
+        document.getElementById('resultModal').style.display = 'none';
+    }
+    
+    // Đóng modal khi click bên ngoài
+    window.onclick = function(event) {
+        const modal = document.getElementById('resultModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+    
+    // Tìm kiếm real-time
+    document.getElementById('search_student').addEventListener('input', function() {
+        document.getElementById('apply_result_filter').click();
+    });
+</script>
+{% endblock %} 

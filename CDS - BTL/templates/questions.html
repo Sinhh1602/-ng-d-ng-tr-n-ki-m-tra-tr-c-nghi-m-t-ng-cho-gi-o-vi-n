@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+
+{% block title %}Quản lý câu hỏi - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; gap: 0.5rem; flex-wrap: wrap;">
+        <div>
+            <h1 style="color: white; font-size: 2rem; font-weight: 700;">
+                <i class="fas fa-question-circle"></i> Quản lý câu hỏi
+            </h1>
+            <p style="color: rgba(255, 255, 255, 0.8); margin-top: 0.5rem;">
+                Tổng cộng: <strong style="color: #4ecdc4;">{{ questions.total }}</strong> câu hỏi
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('import_questions_txt') }}" class="btn btn-success">
+                <i class="fas fa-file-import"></i> Nhập từ TXT
+            </a>
+            <a href="{{ url_for('add_question') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Thêm câu hỏi mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Bộ lọc và tìm kiếm -->
+    <div class="glass-container" style="margin-bottom: 2rem;">
+        <h3 style="color: white; font-size: 1.3rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-filter"></i> Bộ lọc và tìm kiếm
+        </h3>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 1rem;">
+            <div class="form-group">
+                <label class="form-label">Chủ đề</label>
+                <select id="topicFilter" class="form-control">
+                    <option value="">Tất cả chủ đề</option>
+                    <option value="Tổng quan">Tổng quan</option>
+                    <option value="Công nghệ số">Công nghệ số</option>
+                    <option value="Chính phủ số">Chính phủ số</option>
+                    <option value="Kinh tế số">Kinh tế số</option>
+                    <option value="Xã hội số">Xã hội số</option>
+                    <option value="Hạ tầng số">Hạ tầng số</option>
+                    <option value="An toàn thông tin">An toàn thông tin</option>
+                    <option value="Chuyển đổi số trong giáo dục">Chuyển đổi số trong giáo dục</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Độ khó</label>
+                <select id="difficultyFilter" class="form-control">
+                    <option value="">Tất cả độ khó</option>
+                    <option value="easy">Dễ</option>
+                    <option value="medium">Trung bình</option>
+                    <option value="hard">Khó</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Tìm kiếm</label>
+                <input type="text" id="searchInput" class="form-control" placeholder="Nhập từ khóa tìm kiếm...">
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách câu hỏi -->
+    <div class="table-container">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nội dung câu hỏi</th>
+                    <th>Chủ đề</th>
+                    <th>Độ khó</th>
+                    <th>Đáp án</th>
+                    <th>Ngày tạo</th>
+                    <th>Thao tác</th>
+                </tr>
+            </thead>
+            <tbody id="questionsTableBody">
+                {% for question in questions.items %}
+                <tr data-topic="{{ question.topic }}" data-difficulty="{{ question.difficulty }}">
+                    <td>{{ question.id }}</td>
+                    <td>
+                        <div style="max-width: 300px;">
+                            <strong>{{ question.text[:100] }}{% if question.text|length > 100 %}...{% endif %}</strong>
+                            <div style="margin-top: 0.5rem; font-size: 0.9rem; color: rgba(255, 255, 255, 0.7);">
+                                <div>A. {{ question.choice_a[:50] }}{% if question.choice_a|length > 50 %}...{% endif %}</div>
+                                <div>B. {{ question.choice_b[:50] }}{% if question.choice_b|length > 50 %}...{% endif %}</div>
+                                <div>C. {{ question.choice_c[:50] }}{% if question.choice_c|length > 50 %}...{% endif %}</div>
+                                <div>D. {{ question.choice_d[:50] }}{% if question.choice_d|length > 50 %}...{% endif %}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge" style="background: rgba(102, 126, 234, 0.3); color: #667eea; border: 1px solid rgba(102, 126, 234, 0.5);">
+                            {{ question.topic }}
+                        </span>
+                    </td>
+                    <td>
+                        {% if question.difficulty == 'easy' %}
+                            <span class="badge" style="background: rgba(78, 205, 196, 0.3); color: #4ecdc4; border: 1px solid rgba(78, 205, 196, 0.5);">
+                                Dễ
+                            </span>
+                        {% elif question.difficulty == 'medium' %}
+                            <span class="badge" style="background: rgba(254, 202, 87, 0.3); color: #feca57; border: 1px solid rgba(254, 202, 87, 0.5);">
+                                Trung bình
+                            </span>
+                        {% else %}
+                            <span class="badge" style="background: rgba(255, 107, 107, 0.3); color: #ff6b6b; border: 1px solid rgba(255, 107, 107, 0.5);">
+                                Khó
+                            </span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span style="font-weight: 700; color: #4ecdc4; font-size: 1.2rem;">{{ question.answer }}</span>
+                    </td>
+                    <td>{{ question.created_at.strftime('%d/%m/%Y') }}</td>
+                    <td>
+                        <div style="display: flex; gap: 0.5rem;">
+                            <a href="{{ url_for('edit_question', question_id=question.id) }}" class="btn btn-warning" style="padding: 0.5rem; font-size: 0.8rem;">
+                                <i class="fas fa-edit"></i>
+                            </a>
+                            <button class="btn btn-danger" style="padding: 0.5rem; font-size: 0.8rem;" onclick="deleteQuestion({{ question.id }})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Phân trang -->
+    {% if questions.pages > 1 %}
+    <div style="text-align: center; margin-top: 2rem;">
+        <div style="display: inline-flex; gap: 0.5rem; align-items: center;">
+            {% if questions.has_prev %}
+                <a href="{{ url_for('questions', page=questions.prev_num) }}" class="btn btn-primary">
+                    <i class="fas fa-chevron-left"></i> Trước
+                </a>
+            {% endif %}
+            
+            <span style="color: white; padding: 0.5rem 1rem; background: rgba(255, 255, 255, 0.1); border-radius: 10px;">
+                Trang {{ questions.page }} / {{ questions.pages }}
+            </span>
+            
+            {% if questions.has_next %}
+                <a href="{{ url_for('questions', page=questions.next_num) }}" class="btn btn-primary">
+                    Sau <i class="fas fa-chevron-right"></i>
+                </a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Form xóa ẩn -->
+<form id="deleteForm" method="POST" style="display: none;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() if csrf_token else '' }}">
+</form>
+
+<script>
+// Đơn giản hóa JavaScript để giảm lag
+document.addEventListener('DOMContentLoaded', function() {
+    const topicFilter = document.getElementById('topicFilter');
+    const difficultyFilter = document.getElementById('difficultyFilter');
+    const searchInput = document.getElementById('searchInput');
+    const tableBody = document.getElementById('questionsTableBody');
+    
+    // Hàm lọc câu hỏi
+    function filterQuestions() {
+        const topic = topicFilter.value;
+        const difficulty = difficultyFilter.value;
+        const search = searchInput.value.toLowerCase();
+        
+        const rows = tableBody.querySelectorAll('tr');
+        
+        rows.forEach(row => {
+            const topicData = row.getAttribute('data-topic');
+            const difficultyData = row.getAttribute('data-difficulty');
+            const text = row.textContent.toLowerCase();
+            
+            const topicMatch = !topic || topicData === topic;
+            const difficultyMatch = !difficulty || difficultyData === difficulty;
+            const searchMatch = !search || text.includes(search);
+            
+            if (topicMatch && difficultyMatch && searchMatch) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+    
+    // Event listeners
+    topicFilter.addEventListener('change', filterQuestions);
+    difficultyFilter.addEventListener('change', filterQuestions);
+    searchInput.addEventListener('input', filterQuestions);
+});
+
+// Hàm xóa câu hỏi
+function deleteQuestion(id) {
+    if (confirm('Bạn có chắc chắn muốn xóa câu hỏi ID: ' + id + '?')) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '/questions/delete/' + id;
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = 'csrf_token';
+        csrfInput.value = '{{ csrf_token() }}';
+        form.appendChild(csrfInput);
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %} 

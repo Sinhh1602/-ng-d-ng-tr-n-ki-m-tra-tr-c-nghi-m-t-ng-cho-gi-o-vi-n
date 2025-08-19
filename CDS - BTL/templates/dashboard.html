@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <div style="text-align: center; margin-bottom: 2rem;">
+        <h1 style="color: white; font-size: 2rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-tachometer-alt"></i> Dashboard
+        </h1>
+        <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.1rem;">
+            Chào mừng bạn đến với hệ thống trộn đề thi thông minh
+        </p>
+    </div>
+
+    <!-- Thống kê tổng quan -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-question-circle"></i>
+            </div>
+            <div class="stat-number">{{ total_questions }}</div>
+            <div class="stat-label">Tổng câu hỏi</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-file-alt"></i>
+            </div>
+            <div class="stat-number">{{ total_exams }}</div>
+            <div class="stat-label">Đề thi đã tạo</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-chart-bar"></i>
+            </div>
+            <div class="stat-number">{{ total_results }}</div>
+            <div class="stat-label">Kết quả đã chấm</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon">
+                <i class="fas fa-user-graduate"></i>
+            </div>
+            <div class="stat-number">{{ current_user.username }}</div>
+            <div class="stat-label">Giáo viên</div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="glass-container" style="margin: 1.5rem 0;">
+        <h2 style="color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-bolt"></i> Thao tác nhanh
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+            <a href="{{ url_for('add_question') }}" class="btn btn-primary" style="text-align: center; padding: 1rem;">
+                <i class="fas fa-plus-circle"></i><br>
+                Thêm câu hỏi
+            </a>
+            
+            <a href="{{ url_for('generate_exam') }}" class="btn btn-success" style="text-align: center; padding: 1rem;">
+                <i class="fas fa-magic"></i><br>
+                Tạo đề thi
+            </a>
+            
+            <a href="{{ url_for('questions') }}" class="btn btn-warning" style="text-align: center; padding: 1rem;">
+                <i class="fas fa-list"></i><br>
+                Quản lý câu hỏi
+            </a>
+            
+            <a href="{{ url_for('exams') }}" class="btn btn-primary" style="text-align: center; padding: 1rem;">
+                <i class="fas fa-folder-open"></i><br>
+                Xem đề thi
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê theo chủ đề -->
+    {% if topics %}
+    <div class="glass-container" style="margin: 1.5rem 0;">
+        <h2 style="color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-chart-pie"></i> Thống kê theo chủ đề
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            {% for topic, count in topics %}
+            <div class="card" style="text-align: center; padding: 1rem;">
+                <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">
+                    <i class="fas fa-bookmark" style="color: #667eea;"></i>
+                </div>
+                <h3 style="color: white; font-size: 1rem; margin-bottom: 0.5rem;">{{ topic }}</h3>
+                <div style="font-size: 1.5rem; font-weight: 700; color: #4ecdc4;">{{ count }}</div>
+                <p style="color: rgba(255, 255, 255, 0.7); margin: 0; font-size: 0.9rem;">câu hỏi</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Đề thi gần đây -->
+    {% if recent_exams %}
+    <div class="glass-container" style="margin: 1.5rem 0;">
+        <h2 style="color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-clock"></i> Đề thi gần đây
+        </h2>
+        
+        <div class="table-container">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Tiêu đề</th>
+                        <th>Mô tả</th>
+                        <th>Ngày tạo</th>
+                        <th>Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exam in recent_exams %}
+                    <tr>
+                        <td>{{ exam.title }}</td>
+                        <td>{{ exam.description }}</td>
+                        <td>{{ exam.created_at.strftime('%d/%m/%Y %H:%M') }}</td>
+                        <td>
+                            <a href="{{ url_for('export_exam', exam_id=exam.id) }}" class="btn btn-success" style="padding: 0.5rem 1rem; font-size: 0.9rem;">
+                                <i class="fas fa-download"></i> Xuất PDF
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Hướng dẫn sử dụng -->
+    <div class="glass-container" style="margin: 1.5rem 0;">
+        <h2 style="color: white; font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem;">
+            <i class="fas fa-lightbulb"></i> Hướng dẫn sử dụng
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div class="card">
+                <h3 style="color: white; margin-bottom: 0.5rem; font-size: 1.1rem;">
+                    <i class="fas fa-plus-circle" style="color: #4ecdc4;"></i> Bước 1: Thêm câu hỏi
+                </h3>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Thêm các câu hỏi trắc nghiệm vào hệ thống với các chủ đề và độ khó khác nhau.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h3 style="color: white; margin-bottom: 0.5rem; font-size: 1.1rem;">
+                    <i class="fas fa-magic" style="color: #667eea;"></i> Bước 2: Tạo đề thi
+                </h3>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Hệ thống sẽ tự động trộn câu hỏi theo yêu cầu của bạn.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h3 style="color: white; margin-bottom: 0.5rem; font-size: 1.1rem;">
+                    <i class="fas fa-download" style="color: #feca57;"></i> Bước 3: Xuất PDF
+                </h3>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Tải về đề thi dưới dạng PDF để in ấn hoặc chia sẻ.
+                </p>
+            </div>
+            
+            <div class="card">
+                <h3 style="color: white; margin-bottom: 0.5rem; font-size: 1.1rem;">
+                    <i class="fas fa-chart-bar" style="color: #ff6b6b;"></i> Bước 4: Chấm điểm
+                </h3>
+                <p style="color: rgba(255, 255, 255, 0.8); font-size: 0.9rem;">
+                    Upload kết quả và hệ thống sẽ tự động chấm điểm.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

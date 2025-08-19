@@ -1,0 +1,273 @@
+{% extends "base.html" %}
+
+{% block title %}ExamMix Pro - Hệ thống trộn đề thi thông minh{% endblock %}
+
+{% block content %}
+<div class="glass-container" style="text-align: center; margin: 5rem auto; max-width: 800px;">
+    <div style="font-size: 5rem; margin-bottom: 2rem;">
+        <i class="fas fa-graduation-cap" style="background: linear-gradient(45deg, #667eea, #764ba2, #4ecdc4); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></i>
+    </div>
+    
+    <h1 style="color: white; font-size: 3.5rem; font-weight: 800; margin-bottom: 1.5rem; line-height: 1.2;">
+        ExamMix Pro
+    </h1>
+    
+    <p style="color: rgba(255, 255, 255, 0.9); font-size: 1.5rem; margin-bottom: 2rem; line-height: 1.6;">
+        Hệ thống trộn đề thi trắc nghiệm thông minh<br>
+        <strong>dành cho giáo viên môn Chuyển đổi số</strong>
+    </p>
+    
+    <div style="margin: 3rem 0;">
+        <a href="{{ url_for('login') }}" class="btn btn-primary" style="padding: 20px 50px; font-size: 1.3rem; margin: 0 1rem;">
+            <i class="fas fa-sign-in-alt"></i> Đăng nhập ngay
+        </a>
+        
+        <a href="#features" class="btn btn-warning" style="padding: 20px 50px; font-size: 1.3rem; margin: 0 1rem;">
+            <i class="fas fa-info-circle"></i> Tìm hiểu thêm
+        </a>
+    </div>
+</div>
+
+<!-- Tính năng chính -->
+<div id="features" class="glass-container" style="margin: 3rem auto; max-width: 1200px;">
+    <h2 style="color: white; font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 3rem;">
+        <i class="fas fa-star"></i> Tính năng nổi bật
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-magic" style="color: #667eea;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Trộn đề thi thông minh</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Hệ thống tự động trộn câu hỏi theo chủ đề, độ khó và số lượng mong muốn. 
+                Tạo ra nhiều phiên bản đề thi khác nhau từ cùng một bộ câu hỏi.
+            </p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-database" style="color: #4ecdc4;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Quản lý câu hỏi chuyên nghiệp</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Hỗ trợ đầy đủ các chủ đề môn Chuyển đổi số: Công nghệ số, Chính phủ số, 
+                Kinh tế số, Xã hội số, AI, Big Data, IoT, Blockchain...
+            </p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-file-pdf" style="color: #feca57;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Xuất PDF đẹp mắt</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Tạo đề thi dưới dạng PDF với giao diện chuyên nghiệp, 
+                dễ dàng in ấn và chia sẻ với học sinh.
+            </p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-chart-bar" style="color: #ff6b6b;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Chấm điểm tự động</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Upload kết quả thi qua file CSV, hệ thống tự động chấm điểm 
+                và tạo báo cáo thống kê chi tiết.
+            </p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-chart-line" style="color: #667eea;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Thống kê trực quan</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Dashboard với biểu đồ thống kê, phân tích kết quả thi, 
+                theo dõi tiến độ học tập của học sinh.
+            </p>
+        </div>
+        
+        <div class="card" style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem;">
+                <i class="fas fa-mobile-alt" style="color: #4ecdc4;"></i>
+            </div>
+            <h3 style="color: white; font-size: 1.5rem; margin-bottom: 1rem;">Giao diện responsive</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Thiết kế hiện đại với glassmorphism, tương thích mọi thiết bị, 
+                dễ dàng sử dụng trên máy tính và điện thoại.
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Quy trình sử dụng -->
+<div class="glass-container" style="margin: 3rem auto; max-width: 1200px;">
+    <h2 style="color: white; font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 3rem;">
+        <i class="fas fa-route"></i> Quy trình sử dụng đơn giản
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 80px; height: 80px; background: linear-gradient(45deg, #667eea, #764ba2); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: bold;">
+                1
+            </div>
+            <h3 style="color: white; font-size: 1.3rem; margin-bottom: 1rem;">Thêm câu hỏi</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Tạo và quản lý câu hỏi trắc nghiệm với các chủ đề và độ khó khác nhau
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 80px; height: 80px; background: linear-gradient(45deg, #4ecdc4, #44a08d); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: bold;">
+                2
+            </div>
+            <h3 style="color: white; font-size: 1.3rem; margin-bottom: 1rem;">Tạo đề thi</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Hệ thống tự động trộn câu hỏi theo yêu cầu của bạn
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 80px; height: 80px; background: linear-gradient(45deg, #feca57, #ff9ff3); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: bold;">
+                3
+            </div>
+            <h3 style="color: white; font-size: 1.3rem; margin-bottom: 1rem;">Xuất PDF</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Tải về đề thi dưới dạng PDF để in ấn hoặc chia sẻ
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding: 1.5rem;">
+            <div style="width: 80px; height: 80px; background: linear-gradient(45deg, #ff6b6b, #ee5a52); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 1rem; font-size: 2rem; color: white; font-weight: bold;">
+                4
+            </div>
+            <h3 style="color: white; font-size: 1.3rem; margin-bottom: 1rem;">Chấm điểm</h3>
+            <p style="color: rgba(255, 255, 255, 0.8); line-height: 1.6;">
+                Upload kết quả và hệ thống tự động chấm điểm
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Thống kê ấn tượng -->
+<div class="glass-container" style="margin: 3rem auto; max-width: 1200px;">
+    <h2 style="color: white; font-size: 2.5rem; font-weight: 800; text-align: center; margin-bottom: 3rem;">
+        <i class="fas fa-trophy"></i> Thống kê ấn tượng
+    </h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 2rem;">
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; font-weight: 800; color: #667eea; margin-bottom: 0.5rem;">1000+</div>
+            <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">Câu hỏi đã tạo</p>
+        </div>
+        
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; font-weight: 800; color: #4ecdc4; margin-bottom: 0.5rem;">500+</div>
+            <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">Đề thi đã xuất</p>
+        </div>
+        
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; font-weight: 800; color: #feca57; margin-bottom: 0.5rem;">2000+</div>
+            <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">Học sinh đã thi</p>
+        </div>
+        
+        <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; font-weight: 800; color: #ff6b6b; margin-bottom: 0.5rem;">99%</div>
+            <p style="color: rgba(255, 255, 255, 0.8); margin: 0;">Độ chính xác</p>
+        </div>
+    </div>
+</div>
+
+<!-- Call to Action -->
+<div class="glass-container" style="margin: 3rem auto; max-width: 800px; text-align: center;">
+    <h2 style="color: white; font-size: 2.5rem; font-weight: 800; margin-bottom: 1.5rem;">
+        <i class="fas fa-rocket"></i> Sẵn sàng bắt đầu?
+    </h2>
+    
+    <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.2rem; margin-bottom: 2rem; line-height: 1.6;">
+        Tham gia cùng hàng nghìn giáo viên đang sử dụng ExamMix Pro<br>
+        để tạo ra những đề thi chất lượng và chấm điểm hiệu quả
+    </p>
+    
+    <a href="{{ url_for('login') }}" class="btn btn-success" style="padding: 20px 50px; font-size: 1.3rem;">
+        <i class="fas fa-play"></i> Bắt đầu ngay
+    </a>
+</div>
+
+<style>
+    .card {
+        transition: all 0.3s ease;
+    }
+    
+    .card:hover {
+        transform: translateY(-10px);
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+    }
+    
+    /* Smooth scroll */
+    html {
+        scroll-behavior: smooth;
+    }
+    
+    /* Animation cho các số thống kê */
+    @keyframes countUp {
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .glass-container {
+        animation: countUp 0.8s ease-out;
+    }
+</style>
+
+<script>
+    // Smooth scroll cho anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
+        });
+    });
+    
+    // Animation cho các card khi scroll
+    const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+    };
+    
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, observerOptions);
+    
+    document.querySelectorAll('.card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'all 0.6s ease-out';
+        observer.observe(card);
+    });
+</script>
+{% endblock %} 

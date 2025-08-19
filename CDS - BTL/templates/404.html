@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Không tìm thấy trang - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container" style="text-align: center; margin: 10rem auto; max-width: 600px;">
+    <div style="font-size: 8rem; margin-bottom: 2rem;">
+        <i class="fas fa-search" style="background: linear-gradient(45deg, #ff6b6b, #ee5a52); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;"></i>
+    </div>
+    
+    <h1 style="color: white; font-size: 3rem; font-weight: 800; margin-bottom: 1.5rem;">
+        404 - Không tìm thấy trang
+    </h1>
+    
+    <p style="color: rgba(255, 255, 255, 0.8); font-size: 1.3rem; margin-bottom: 3rem; line-height: 1.6;">
+        Trang bạn đang tìm kiếm không tồn tại hoặc đã bị di chuyển.<br>
+        Vui lòng kiểm tra lại đường dẫn hoặc quay về trang chủ.
+    </p>
+    
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{{ url_for('index') }}" class="btn btn-primary" style="padding: 15px 30px; font-size: 1.1rem;">
+            <i class="fas fa-home"></i> Về trang chủ
+        </a>
+        
+        <a href="javascript:history.back()" class="btn btn-warning" style="padding: 15px 30px; font-size: 1.1rem;">
+            <i class="fas fa-arrow-left"></i> Quay lại
+        </a>
+    </div>
+</div>
+
+<style>
+    .glass-container {
+        animation: bounceIn 1s ease-out;
+    }
+    
+    @keyframes bounceIn {
+        0% {
+            opacity: 0;
+            transform: scale(0.3);
+        }
+        50% {
+            opacity: 1;
+            transform: scale(1.05);
+        }
+        70% {
+            transform: scale(0.9);
+        }
+        100% {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+    
+    .btn:hover {
+        transform: translateY(-3px) scale(1.05);
+    }
+</style>
+{% endblock %} 

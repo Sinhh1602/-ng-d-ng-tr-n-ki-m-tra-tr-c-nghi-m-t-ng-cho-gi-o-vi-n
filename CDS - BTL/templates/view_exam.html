@@ -1,0 +1,374 @@
+{% extends "base.html" %}
+
+{% block title %}Xem đề thi - ExamMix Pro{% endblock %}
+
+{% block content %}
+<div class="glass-container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+        <div>
+            <h1 style="color: white; font-size: 2rem; font-weight: 700;">
+                <i class="fas fa-file-alt"></i> {{ exam.title }}
+            </h1>
+            <p style="color: rgba(255, 255, 255, 0.8); margin-top: 0.5rem;">
+                <i class="fas fa-hashtag"></i> Mã đề: {{ exam.id }}
+                <br><i class="fas fa-calendar"></i> Tạo lúc: {{ exam.created_at.strftime('%d/%m/%Y %H:%M') }}
+                {% if exam.description %}
+                <br><i class="fas fa-info-circle"></i> {{ exam.description }}
+                {% endif %}
+            </p>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ url_for('export_exam', exam_id=exam.id) }}" class="btn btn-success">
+                <i class="fas fa-download"></i> Xuất PDF
+            </a>
+            <a href="{{ url_for('export_exam_variants', exam_id=exam.id) }}" class="btn btn-success">
+                <i class="fas fa-clone"></i> Xuất 4 mã đề (ZIP)
+            </a>
+            <a href="{{ url_for('exams') }}" class="btn btn-warning">
+                <i class="fas fa-list"></i> Danh sách đề thi
+            </a>
+            <a href="{{ url_for('generate_exam') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Tạo đề thi mới
+            </a>
+        </div>
+    </div>
+
+    <!-- Thống kê đề thi -->
+    <div class="exam-stats" style="margin-bottom: 2rem;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem;">
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #4ecdc4;">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ questions|length }}</h3>
+                    <p>Câu hỏi</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #feca57;">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>{{ exam.time_limit or 60 }}</h3>
+                    <p>Phút làm bài</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon" style="background: #ff6b6b;">
+                    <i class="fas fa-star"></i>
+                </div>
+                <div class="stat-content">
+                    <h3>10</h3>
+                    <p>Điểm tối đa</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danh sách câu hỏi -->
+    <div class="questions-container">
+        <h2 style="color: white; font-size: 1.5rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-list-ol"></i> Danh sách câu hỏi
+        </h2>
+        
+        {% for question in questions %}
+        <div class="question-card">
+            <div class="question-header">
+                <span class="question-number">Câu {{ loop.index }}</span>
+                <div class="question-meta">
+                    <span class="difficulty-badge difficulty-{{ question.difficulty }}">
+                        {{ question.difficulty|title }}
+                    </span>
+                    <span class="topic-badge">{{ question.topic }}</span>
+                </div>
+            </div>
+            
+            <div class="question-text">
+                {{ question.text }}
+            </div>
+            
+            <div class="choices-container">
+                <div class="choice {% if question.answer == 'A' %}correct{% endif %}">
+                    <span class="choice-label">A.</span>
+                    <span class="choice-text">{{ question.choice_a }}</span>
+                </div>
+                <div class="choice {% if question.answer == 'B' %}correct{% endif %}">
+                    <span class="choice-label">B.</span>
+                    <span class="choice-text">{{ question.choice_b }}</span>
+                </div>
+                <div class="choice {% if question.answer == 'C' %}correct{% endif %}">
+                    <span class="choice-label">C.</span>
+                    <span class="choice-text">{{ question.choice_c }}</span>
+                </div>
+                <div class="choice {% if question.answer == 'D' %}correct{% endif %}">
+                    <span class="choice-label">D.</span>
+                    <span class="choice-text">{{ question.choice_d }}</span>
+                </div>
+            </div>
+            
+            <div class="question-footer">
+                <span class="answer-info">
+                    <i class="fas fa-check-circle"></i> Đáp án đúng: <strong>{{ question.answer }}</strong>
+                </span>
+                <span class="subject-info">
+                    <i class="fas fa-book"></i> {{ question.subject }}
+                </span>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Hướng dẫn sử dụng -->
+    <div class="usage-guide" style="margin-top: 2rem;">
+        <h3 style="color: white; font-size: 1.2rem; font-weight: 600; margin-bottom: 1rem;">
+            <i class="fas fa-lightbulb"></i> Hướng dẫn sử dụng
+        </h3>
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem;">
+            <div class="guide-card">
+                <div class="guide-icon" style="background: #4ecdc4;">
+                    <i class="fas fa-eye"></i>
+                </div>
+                <h4>Xem đề thi</h4>
+                <p>Kiểm tra nội dung và đáp án của từng câu hỏi trước khi xuất.</p>
+            </div>
+            <div class="guide-card">
+                <div class="guide-icon" style="background: #feca57;">
+                    <i class="fas fa-download"></i>
+                </h4>
+                <h4>Xuất PDF</h4>
+                <p>Tải về file PDF để in ấn hoặc chia sẻ với học sinh.</p>
+            </div>
+            <div class="guide-card">
+                <div class="guide-icon" style="background: #667eea;">
+                    <i class="fas fa-edit"></i>
+                </div>
+                <h4>Chỉnh sửa</h4>
+                <p>Nếu cần thay đổi, hãy tạo đề thi mới với cài đặt khác.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.exam-stats {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.2rem;
+}
+
+.stat-content h3 {
+    color: white;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+.stat-content p {
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.questions-container {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.question-card {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.question-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.question-number {
+    background: #4ecdc4;
+    color: white;
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.question-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.difficulty-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: white;
+}
+
+.difficulty-easy { background: #4ecdc4; }
+.difficulty-medium { background: #feca57; }
+.difficulty-hard { background: #ff6b6b; }
+
+.topic-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 15px;
+    font-size: 0.8rem;
+}
+
+.question-text {
+    color: white;
+    font-size: 1.1rem;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    font-weight: 500;
+}
+
+.choices-container {
+    display: grid;
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+}
+
+.choice {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.8rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.choice.correct {
+    background: rgba(76, 175, 80, 0.2);
+    border-color: #4caf50;
+}
+
+.choice-label {
+    background: #667eea;
+    color: white;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+}
+
+.choice-text {
+    color: white;
+    line-height: 1.5;
+}
+
+.question-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.answer-info, .subject-info {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 0.9rem;
+}
+
+.answer-info strong {
+    color: #4caf50;
+}
+
+.usage-guide {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 1.5rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.guide-card {
+    text-align: center;
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.guide-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+    margin: 0 auto 1rem;
+}
+
+.guide-card h4 {
+    color: white;
+    margin: 0 0 0.5rem 0;
+    font-size: 1.1rem;
+}
+
+.guide-card p {
+    color: rgba(255, 255, 255, 0.8);
+    margin: 0;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+    .question-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .question-footer {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+</style>
+{% endblock %} 
